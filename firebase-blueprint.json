@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Public-safe student gamification progress and leaderboard entry for The AI Genius (contains zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Student display name shown on dashboard, leaderboard, badges, and certificate."
+        },
+        "gradeLevel": {
+          "type": "string",
+          "enum": ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Beginner"],
+          "description": "High school grade level selected by the student."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned across tutorials, quizzes, and weekend tests (0 to 100000)."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive active learning days (0 to 3650)."
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list of completed lesson IDs (max 30)."
+        },
+        "earnedBadgeIds": {
+          "type": "array",
+          "description": "Bounded list of unlocked badge IDs (max 20)."
+        },
+        "bestWeekendScore": {
+          "type": "integer",
+          "description": "Highest percentage score achieved on the Weekend Test (0 to 100)."
+        },
+        "weekendTestsTaken": {
+          "type": "integer",
+          "description": "Total count of Weekend Tests completed (0 to 500)."
+        },
+        "certificateIssued": {
+          "type": "boolean",
+          "description": "Whether the student has qualified for and unlocked their completion certificate."
+        },
+        "certificateId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Unique verification ID printed on the student's certificate."
+        },
+        "isPublicLeaderboard": {
+          "type": "boolean",
+          "description": "Whether this profile is visible on the class leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the student profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the student profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "gradeLevel",
+        "xp",
+        "streakDays",
+        "completedLessonIds",
+        "earnedBadgeIds",
+        "bestWeekendScore",
+        "weekendTestsTaken",
+        "certificateIssued",
+        "certificateId",
+        "isPublicLeaderboard",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentPrivateAccount": {
+      "title": "StudentPrivateAccount",
+      "description": "Isolated private student account metadata containing PII such as email address, accessible only to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable record of a completed lesson quiz or weekend test attempt.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizType": {
+          "type": "string",
+          "enum": ["lesson", "weekend"]
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "score": {
+          "type": "integer",
+          "description": "Percentage score from 0 to 100."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the attempt (1 to 50)."
+        },
+        "correctAnswers": {
+          "type": "integer",
+          "description": "Number of correct answers (0 to 50)."
+        },
+        "xpAwarded": {
+          "type": "integer",
+          "description": "XP awarded for this attempt (0 to 500)."
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "quizType",
+        "moduleId",
+        "moduleTitle",
+        "score",
+        "totalQuestions",
+        "correctAnswers",
+        "xpAwarded",
+        "passed",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Public-safe student progress and leaderboard records."
+    },
+    "/studentProfiles/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StudentPrivateAccount" },
+      "description": "Owner-only isolated PII document (docId == 'account')."
+    },
+    "/studentProfiles/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable student quiz and weekend test history under the parent profile."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "The AI Genius",
+  "description": "An interactive high school computer science academy teaching coding basics, Python, computer hardware, and basic electronics with step-by-step tutorials, live labs, quizzes, weekend tests, downloadable badges, completion certificates, leaderboards, and a real-time AI teacher assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
